@@ -1,5 +1,5 @@
 ARG POSTGRESQL_MAJOR=17
-ARG PGX_ULID_RELEASE=0.2.0
+ARG PGX_ULID_RELEASE=0.2.3
 ARG TARGETARCH=amd64
 
 FROM postgres:${POSTGRESQL_MAJOR}-bookworm AS base
@@ -35,17 +35,19 @@ RUN --mount=type=cache,target=/var/cache/apt,sharing=locked \
     set -eux; \
     mkdir -p /var/lib/apt/lists/partial; \
     apt-get update; \
-    if ! apt-get install -y --no-install-recommends /tmp/${PGX_ULID_DEB}; then \
-      dpkg -i /tmp/${PGX_ULID_DEB} || apt-get -f install -y --no-install-recommends; \
-    fi; \
+    apt-get install -y --no-install-recommends /tmp/${PGX_ULID_DEB}; \
+    apt-get clean; \
     rm -rf /var/lib/apt/lists/* /tmp/${PGX_ULID_DEB}
 USER postgres
 ENV POSTGRESQL_MAJOR=${POSTGRESQL_MAJOR}
+HEALTHCHECK --interval=10s --timeout=5s --start-period=30s --retries=5 \
+    CMD pg_isready -U "${POSTGRES_USER:-postgres}" -d "${POSTGRES_DB:-postgres}" || exit 1
 
 FROM production AS test
 USER root
 RUN --mount=type=cache,target=/var/cache/apt,sharing=locked \
     apt-get update && \
-    apt-get install -y --no-install-recommends postgresql-17-pgtap && \
+    apt-get install -y --no-install-recommends postgresql-${POSTGRESQL_MAJOR}-pgtap && \
+    apt-get clean && \
     rm -rf /var/lib/apt/lists/*
 USER postgres

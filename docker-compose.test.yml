@@ -7,7 +7,7 @@ services:
       target: test
       args:
         POSTGRESQL_MAJOR: 17
-        PGX_ULID_RELEASE: 0.2.0
+        PGX_ULID_RELEASE: 0.2.3
         TARGETARCH: amd64
     image: yehezkieldio/pg-ulid:test
     ports:

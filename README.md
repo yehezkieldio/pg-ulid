@@ -35,7 +35,17 @@ CREATE TABLE users (
 
 | Tag        | PostgreSQL | pgx_ulid |
 |------------|------------|----------|
-| `latest`   | 17         | 0.2.0    |
+| `latest`   | 18         | 0.2.3    |
+| `18`       | 18         | 0.2.3    |
+| `17`       | 17         | 0.2.3    |
+| `0.2.3`    | 18         | 0.2.3    |
+
+Release tags (for example `v1.0.0`) automatically publish semver image tags and PostgreSQL-major-prefixed semver tags.
+
+## Data volume paths by PostgreSQL major
+
+- PostgreSQL 17 and earlier: mount to `/var/lib/postgresql/data`
+- PostgreSQL 18 and newer: mount to `/var/lib/postgresql`
 
 
 ## Test suite
